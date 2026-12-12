@@ -112,6 +112,10 @@ function(qwen3_link_ggml target_name)
             target_link_libraries(${target_name} PUBLIC ggml-cpu)
         endif()
     endif()
+    if(QWEN3_TTS_CUDA)
+        # Also covers GGML_BACKEND_DL / external GGML builds, where ggml does not export it.
+        target_compile_definitions(${target_name} PUBLIC GGML_USE_CUDA)
+    endif()
 endfunction()
 
 # Text tokenizer library
