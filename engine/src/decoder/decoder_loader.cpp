@@ -6,8 +6,10 @@
 #include <cstdio>
 #include <cstring>
 
+#ifdef GGML_USE_CUDA
 extern "C" void ggml_backend_cuda_disable_graphs(ggml_backend_t backend);
 extern "C" void ggml_backend_cuda_disable_vmm(ggml_backend_t backend);
+#endif
 
 namespace qwen3_tts {
 
@@ -317,10 +319,14 @@ bool AudioTokenizerDecoder::load_model(const std::string & model_path) {
         return false;
     }
     ggml_backend_dev_t device = ggml_backend_get_device(state.backend);
+#ifdef GGML_USE_CUDA
     if (device && ggml_backend_dev_type(device) == GGML_BACKEND_DEVICE_TYPE_GPU) {
         ggml_backend_cuda_disable_graphs(state.backend);
         ggml_backend_cuda_disable_vmm(state.backend);
     }
+#else
+    (void) device;
+#endif
 
     if (!load_tensor_data_from_file(model_path, gguf_ctx, model.ctx,
                                     model.tensors, model.buffer, error_msg,
