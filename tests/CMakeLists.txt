@@ -16,8 +16,16 @@ add_executable(qwen3_decoder_batch_test
 )
 target_link_libraries(qwen3_decoder_batch_test PRIVATE audio_tokenizer_decoder)
 
+add_executable(qwen3_backend_ownership_test
+    backend_ownership_test.cpp
+)
+target_link_libraries(qwen3_backend_ownership_test PRIVATE audio_tokenizer_decoder)
+
+add_test(NAME backend_ownership COMMAND qwen3_backend_ownership_test)
+set_tests_properties(backend_ownership PROPERTIES LABELS "fast;contract")
+
 if(WIN32)
-    foreach(test_target qwen3_wrapper_contract_test qwen3_wrapper_model_test qwen3_decoder_batch_test)
+    foreach(test_target qwen3_wrapper_contract_test qwen3_wrapper_model_test qwen3_decoder_batch_test qwen3_backend_ownership_test)
         add_custom_command(TARGET ${test_target} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_directory
                 ${CMAKE_BINARY_DIR}/bin

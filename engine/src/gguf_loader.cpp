@@ -50,6 +50,12 @@ ggml_backend_t init_preferred_backend(const char * component_name, std::string *
     }
 
     if (backend) {
+        // A CPU backend owns ONE scratch buffer ("work data") that every graph computed on it uses, and that it frees and
+        // reallocates when a bigger graph arrives. The transformer (main thread) and the decoder (decode thread) run at
+        // the same time in the async streaming path, so they must not share a CPU backend: give each component its own.
+        if (ggml_backend_dev_type(ggml_backend_get_device(backend)) == GGML_BACKEND_DEVICE_TYPE_CPU) {
+            return backend;
+        }
         shared.backend = backend;
         shared.ref_count = 1;
     }
